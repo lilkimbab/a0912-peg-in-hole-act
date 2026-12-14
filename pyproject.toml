@@ -1,0 +1,25 @@
+[project]
+name = "a0912-peg-il"
+version = "0.1.0"
+description = "Imitation learning for peg-in-hole with Doosan A0912 + Robotiq 2F-85 in MuJoCo"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mujoco==4.1.0",
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "trimesh>=4.4",
+    "pycollada>=0.8",        # trimesh needs it to read Doosan .dae meshes
+    "h5py>=3.11",
+    "imageio[ffmpeg]>=2.34",
+    "matplotlib>=3.9",
+    "torch>=2.5",
+    "torchvision>=0.20",
+    "tqdm>=4.66",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/a0912sim"]

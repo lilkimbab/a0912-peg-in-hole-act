@@ -1,0 +1,15 @@
+# environments
+.venv/
+__pycache__/
+*.pyc
+
+# downloaded upstream sources (re-created by scripts/fetch_assets.py)
+third_party/
+
+# large generated artifacts (datasets, checkpoints, videos) -> shared via download links
+outputs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

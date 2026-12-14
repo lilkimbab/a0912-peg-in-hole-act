@@ -1,0 +1,47 @@
+[
+  {
+    "case": "fully inserted (rests on table)",
+    "expect": true,
+    "success": true,
+    "ok": true,
+    "depth_mm": 40.11,
+    "axis_err_mm": 0.0,
+    "tilt_deg": 0.0
+  },
+  {
+    "case": "inserted 25 mm, held by nothing -> slides to the bottom",
+    "expect": true,
+    "success": true,
+    "ok": true,
+    "depth_mm": 40.11,
+    "axis_err_mm": 0.0,
+    "tilt_deg": 0.0
+  },
+  {
+    "case": "resting on top of the fixture (missed hole)",
+    "expect": false,
+    "success": false,
+    "ok": true,
+    "depth_mm": 0.07,
+    "axis_err_mm": 30.0,
+    "tilt_deg": 0.14
+  },
+  {
+    "case": "peg standing on the table next to the fixture",
+    "expect": false,
+    "success": false,
+    "ok": true,
+    "depth_mm": 40.11,
+    "axis_err_mm": 120.0,
+    "tilt_deg": 0.0
+  },
+  {
+    "case": "dropped at the hole edge, tilted 25 deg (falls over)",
+    "expect": false,
+    "success": false,
+    "ok": true,
+    "depth_mm": -12.45,
+    "axis_err_mm": 36.2,
+    "tilt_deg": 89.99
+  }
+]

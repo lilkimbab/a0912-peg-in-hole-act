@@ -1,0 +1,208 @@
+{
+  "fk_vs_doosan_mjcf": {
+    "n": 500,
+    "max_pos_err_mm": 0.0,
+    "max_rot_err_deg": 5.915117333884395e-06
+  },
+  "flange_height_at_zero_m": 1.3949999617620814,
+  "joints": [
+    {
+      "joint": "joint_1",
+      "range_deg": [
+        -360.0,
+        360.0
+      ],
+      "effort_Nm": 411.0,
+      "vmax_deg_s": 180.00042091829943,
+      "kp": 4000.0,
+      "armature": 0.5
+    },
+    {
+      "joint": "joint_2",
+      "range_deg": [
+        -360.0,
+        360.0
+      ],
+      "effort_Nm": 411.0,
+      "vmax_deg_s": 180.00042091829943,
+      "kp": 4000.0,
+      "armature": 0.5
+    },
+    {
+      "joint": "joint_3",
+      "range_deg": [
+        -160.0,
+        160.0
+      ],
+      "effort_Nm": 194.0,
+      "vmax_deg_s": 180.00042091829943,
+      "kp": 2500.0,
+      "armature": 0.3
+    },
+    {
+      "joint": "joint_4",
+      "range_deg": [
+        -360.0,
+        360.0
+      ],
+      "effort_Nm": 50.0,
+      "vmax_deg_s": 360.00084183659885,
+      "kp": 800.0,
+      "armature": 0.1
+    },
+    {
+      "joint": "joint_5",
+      "range_deg": [
+        -360.0,
+        360.0
+      ],
+      "effort_Nm": 50.0,
+      "vmax_deg_s": 360.00084183659885,
+      "kp": 800.0,
+      "armature": 0.1
+    },
+    {
+      "joint": "joint_6",
+      "range_deg": [
+        -360.0,
+        360.0
+      ],
+      "effort_Nm": 50.0,
+      "vmax_deg_s": 360.00084183659885,
+      "kp": 400.0,
+      "armature": 0.05
+    }
+  ],
+  "step_response": [
+    {
+      "joint": "joint_1",
+      "rise_90pct_s": 0.068,
+      "overshoot_deg": 1.404064945989841,
+      "final_err_deg": 1.64344388764448e-07
+    },
+    {
+      "joint": "joint_2",
+      "rise_90pct_s": 0.122,
+      "overshoot_deg": 0.5801662850839069,
+      "final_err_deg": 2.554208570870742e-06
+    },
+    {
+      "joint": "joint_3",
+      "rise_90pct_s": 0.084,
+      "overshoot_deg": 1.0626385093022641,
+      "final_err_deg": -1.1710903713435528e-07
+    },
+    {
+      "joint": "joint_4",
+      "rise_90pct_s": 0.062,
+      "overshoot_deg": 0.1254427518276664,
+      "final_err_deg": 6.347636727355166e-08
+    },
+    {
+      "joint": "joint_5",
+      "rise_90pct_s": 0.058,
+      "overshoot_deg": 0.0092849512951787,
+      "final_err_deg": 7.727008366487098e-09
+    },
+    {
+      "joint": "joint_6",
+      "rise_90pct_s": 0.048,
+      "overshoot_deg": 2.9912303608270463e-05,
+      "final_err_deg": -4.6487258487104555e-12
+    }
+  ],
+  "joint3_servo_to_limit": {
+    "commanded_deg": 200.0,
+    "ctrlrange_deg": 160.0,
+    "max_reached_deg": 144.07511805380753,
+    "stopped_by": [
+      "gripper/right_follower - link_1",
+      "gripper/right_pad - link_1"
+    ]
+  },
+  "joint3_limit_constraint": {
+    "applied_torque_Nm": 150.0,
+    "limit_deg": 159.99846429028239,
+    "max_reached_deg": 160.6530812110465
+  },
+  "gripper": {
+    "open_gap_mm": 85.16576615389579,
+    "closed_gap_mm": 0.4047346358850481,
+    "close_time_95pct_s": 0.264,
+    "spec_stroke_mm": 85.0
+  },
+  "self_collision": {
+    "contacts_at_home": [],
+    "random_poses": 2000,
+    "poses_with_self_contact_pct": 12.3,
+    "top_pairs": [
+      [
+        "gripper/right_pad - link_4",
+        290
+      ],
+      [
+        "gripper/right_spring_link - link_4",
+        260
+      ],
+      [
+        "gripper/base - link_4",
+        238
+      ],
+      [
+        "gripper/right_coupler - link_4",
+        226
+      ],
+      [
+        "gripper/right_follower - link_4",
+        211
+      ],
+      [
+        "gripper/left_pad - link_4",
+        202
+      ]
+    ]
+  },
+  "table_contact": {
+    "max_penetration_mm": 0.22687071561326017,
+    "normal_force_N": 405.20687495140635,
+    "tcp_z_mm": 17.651121177474167
+  },
+  "grasp_lift": [
+    {
+      "seed": 0,
+      "lift_mm": 147.86828747447558,
+      "slip_mm": 0.029846357604834672,
+      "tilt_deg": 0.16220989109369505
+    },
+    {
+      "seed": 1,
+      "lift_mm": 147.9409070204489,
+      "slip_mm": 0.030464019165260536,
+      "tilt_deg": 0.1617651518243737
+    },
+    {
+      "seed": 2,
+      "lift_mm": 147.95947721853332,
+      "slip_mm": 0.029101983195806147,
+      "tilt_deg": 0.7060189501066375
+    },
+    {
+      "seed": 3,
+      "lift_mm": 148.00304345239132,
+      "slip_mm": 0.02958680234682598,
+      "tilt_deg": 0.7370915564175249
+    },
+    {
+      "seed": 4,
+      "lift_mm": 147.7794546878619,
+      "slip_mm": 0.027829730697231936,
+      "tilt_deg": 0.7619023933812438
+    }
+  ],
+  "ik": {
+    "n": 300,
+    "converged_pct": 100.0,
+    "p99_pos_err_mm": 0.03947345376235531,
+    "p99_rot_err_deg": 0.00012305742290679353
+  }
+}
