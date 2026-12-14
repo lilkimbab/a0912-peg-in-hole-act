@@ -1,0 +1,45 @@
+{
+  "noise_0.0_seeds_0-199": {
+    "n": 200,
+    "success": 200,
+    "rate": 1.0,
+    "ci95": [
+      0.9811539940816791,
+      1.0
+    ],
+    "outcomes": {
+      "success": 200
+    },
+    "mean_time_s": 8.852
+  },
+  "noise_0.3_seeds_0-99": {
+    "noise_deg": 0.3,
+    "n": 100,
+    "success": 100,
+    "rate": 1.0,
+    "ci95": [
+      0.9630051925239981,
+      0.9999999999999999
+    ],
+    "outcomes": {
+      "success": 100
+    },
+    "mean_time_s": 8.849
+  },
+  "noise_0.6_seeds_0-99": {
+    "noise_deg": 0.6,
+    "n": 100,
+    "success": 79,
+    "rate": 0.79,
+    "ci95": [
+      0.7001985069803768,
+      0.8583445046835422
+    ],
+    "outcomes": {
+      "success": 79,
+      "dropped": 19,
+      "jammed": 2
+    },
+    "mean_time_s": 8.961392405063291
+  }
+}

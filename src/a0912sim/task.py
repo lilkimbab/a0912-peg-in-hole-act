@@ -33,6 +33,12 @@ class TaskConfig:
         return self.peg_width + self.clearance
 
 
+# Seed ranges never overlap: demonstrations use seeds from 0, evaluation uses 10000-10049.
+TRAIN_SEED_START = 0
+EVAL_SEED_START = 10_000
+EVAL_EPISODES = 50
+
+
 @dataclass
 class Layout:
     """One sampled initial configuration (fully determined by the seed)."""

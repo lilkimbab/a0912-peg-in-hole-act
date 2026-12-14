@@ -13,7 +13,7 @@
 | 단계 | 내용 | 상태 |
 |---|---|---|
 | 1 | 로봇 모델 변환·결합·점검, 장면, 성공 조건 | 완료 |
-| 2 | 스크립트 전문가, 시연 데이터 | 진행 예정 |
+| 2 | 스크립트 전문가, 시연 데이터 | 완료 |
 | 3 | ACT 학습, 평가 50회 | 진행 예정 |
 | 4 | 결과 영상, 실패 분석, 리포트 | 진행 예정 |
 
@@ -39,6 +39,17 @@ uv run python scripts/check_robot.py      # -> report/robot_check.json, report/f
 
 # 성공 조건 점검: 못을 손으로 배치한 5가지 경우의 판정
 uv run python scripts/check_task.py       # -> report/task_check.json
+
+# 스크립트 전문가 성공률 (렌더링 없이, 200개 약 1분)
+uv run python scripts/run_expert.py --n 200 --start-seed 0                 # -> outputs/expert_eval.json
+uv run python scripts/run_expert.py --n 100 --noise-deg 0.3                # 시연에 쓰는 노이즈를 넣었을 때
+
+# 시연 100개 수집 (약 15분, 약 490 MB) + 요약
+uv run python scripts/collect_demos.py --n 100 --noise-deg 0.3            # -> outputs/data/demos.hdf5
+uv run python scripts/data_stats.py                                        # -> report/data_stats.json, figures/layout_coverage.png
+
+# (선택) LeRobot v3.0 형식으로 내보내기. LeRobot은 이 명령에서만 덧붙여 설치된다.
+uv run --with "lerobot[dataset]==0.7.1" python scripts/export_lerobot.py   # -> outputs/data/lerobot_a0912_peg/
 ```
 
 ## 폴더 구조
@@ -46,8 +57,10 @@ uv run python scripts/check_task.py       # -> report/task_check.json
 ```
 assets/robot/          변환된 로봇 모델(MJCF, STL)과 라이선스·수정 내역(NOTICE.md)
 src/a0912sim/          robot.py(상수) scene.py(장면·카메라) task.py(작업·성공 조건)
-                       env.py(20 Hz 환경) ik.py(역기구학)
+                       env.py(20 Hz 환경) ik.py(역기구학) expert.py(스크립트 전문가, DART 노이즈)
+                       rollout.py(에피소드 루프, 실패 유형 분류, Wilson 구간) video.py(결과 영상)
 scripts/               fetch_assets / build_robot / check_robot / check_task
+                       run_expert / collect_demos / data_stats / export_lerobot
 report/                점검 수치(JSON)와 그림
 third_party/           내려받은 원본 (git 제외)
 outputs/               데이터셋·체크포인트·영상 (git 제외, 다운로드 링크로 제공)
@@ -66,6 +79,21 @@ outputs/               데이터셋·체크포인트·영상 (git 제외, 다운
 | IK (작업 영역 300점) | 100% 수렴, 99백분위 오차 0.04 mm |
 
 그림: `report/figures/` (시각 메시 vs 충돌 형상, 카메라 화면, 그리퍼 개폐, 서보 응답)
+
+## 시연 데이터 (요약)
+
+| 항목 | 값 |
+|---|---|
+| 전문가 성공률 (무작위 배치 200개) | 200/200 (95% 구간 98.1~100%) |
+| 수집한 시연 | 100개 (시드 0~99, 전문가 실패로 버린 시연 0개), 17,698 프레임, 평균 8.8 s |
+| 관측 | 관절각 6 + 그리퍼 개도 1, 전방·손목 카메라 128×128, 각 값의 시뮬레이션 시각 |
+| 행동 | 관절 목표각 6 + 그리퍼 명령 1 (20 Hz) |
+| 시연 노이즈 (DART) | 실행 명령에만 σ = 0.3° AR(1) 노이즈, 라벨은 깨끗한 전문가 명령 |
+| 평가 배치 | 시드 10000~10049 (학습과 겹치지 않음), 가장 가까운 학습 배치와 평균 21.7 mm 차이 |
+
+기준 형식은 HDF5다(형식 설명은 `scripts/collect_demos.py` 맨 위). LeRobot 형식은 위의 내보내기 명령으로 만든다.
+Windows에서 LeRobot 0.7.1의 영상 인코딩은 되지만 느리고 torchcodec 디코딩이 되지 않아, 학습 경로를 LeRobot에 묶지 않았다
+(DECISIONS.md D16). 데이터셋과 체크포인트는 용량 때문에 저장소에 넣지 않고 다운로드 링크로 제공한다.
 
 ## 출처와 라이선스
 

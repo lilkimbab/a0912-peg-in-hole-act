@@ -1,0 +1,6 @@
+* text=auto
+*.stl binary
+*.png binary
+*.mp4 binary
+*.hdf5 binary
+*.pt binary
