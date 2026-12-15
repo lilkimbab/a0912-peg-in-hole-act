@@ -56,13 +56,22 @@ uv run python scripts/eval_policy.py --ckpt checkpoints/act_v5.pt --tag quick --
 
 ## 내려받기
 
-용량이 큰 결과는 git에 넣지 않고 따로 올렸다. `scripts/package_release.py`로 만든 묶음이고, `SHA256SUMS.txt`로 받은 파일을 확인할 수 있다.
+용량이 큰 결과는 git에 넣지 않고 Google Drive에 올렸다. `scripts/package_release.py`로 만든 묶음이다.
 
 | 파일 | 크기 | 내용 | 링크 |
 |---|---|---|---|
-| `checkpoints.zip` | 124 MB | 다섯 모델의 체크포인트, 학습 기록 | (제출 시 기입) |
-| `demos_v5.hdf5` | 1.2 GB | 최종 모델의 시연 200개 (`outputs/data/`에 둔다) | (제출 시 기입) |
-| `eval_records.zip` | 91 MB | 모든 평가의 결과·스텝별 기록(`outputs/eval/`), 평가 영상 | (제출 시 기입) |
+| `checkpoints.zip` | 124 MB | 다섯 모델의 체크포인트와 학습 기록 (`outputs/`에 풀면 `outputs/checkpoints/`) | [내려받기](https://drive.google.com/file/d/1qPZh7t4FgQBWXe28ppIAMQK8MJBpfw6O/view?usp=sharing) |
+| `demos_v5.hdf5` | 1.2 GB | 최종 모델의 시연 200개 (`outputs/data/`에 둔다) | [내려받기](https://drive.google.com/file/d/1tWr4xj8BfI8cEpKFn7RAhKb6CGyODoj3/view?usp=sharing) |
+| `eval_records.zip` | 91 MB | 모든 평가의 결과·스텝별 기록과 평가 영상 (`outputs/`에 풀면 `outputs/eval/`, `outputs/videos/`) | [내려받기](https://drive.google.com/file/d/1tLEITAmi7tY7UobObI6S7XRShiVr11jH/view?usp=sharing) |
+| `SHA256SUMS.txt` | 1 KB | 위 세 파일의 체크섬 | [내려받기](https://drive.google.com/file/d/1WjMgSAxYAqWJHIujfTyS0Bw3jFnFBQkm/view?usp=sharing) |
+
+받은 파일은 아래 SHA256 값과 비교해 확인할 수 있다(PowerShell: `Get-FileHash <파일> -Algorithm SHA256`, Linux: `sha256sum <파일>`).
+
+```
+6f996623ba3217d901b40a5ac39c35e043fcb940645866935d18e28a1f1cb96c  checkpoints.zip
+81e6c20769bcf5ce843c4a4d814be43a23b59191b2a6556ca10607ad1dc96a27  demos_v5.hdf5
+da69f0a960ece72e5b05984b9836696d8dd1c7321e3ddfab3e4f3a8805d7aaa3  eval_records.zip
+```
 
 ## 실행
 
