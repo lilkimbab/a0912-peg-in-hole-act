@@ -1,0 +1,101 @@
+{
+ "base": "val_v2_exec40",
+ "runs": [
+  {
+   "tag": "val_v2_exec40",
+   "ckpt": "outputs/checkpoints/act_v2/final.pt",
+   "setting": "camera latency 0 ms, execute 40 of 40 steps, then replan",
+   "success": 40,
+   "n": 50,
+   "rate": 0.8,
+   "ci95": [
+    0.6696262789551477,
+    0.8875637005402612
+   ],
+   "outcomes": {
+    "success": 40,
+    "dropped": 10
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 9.35,
+   "paired_vs_base": null
+  },
+  {
+   "tag": "val_v2_ros",
+   "ckpt": "outputs/checkpoints/act_v2/final.pt",
+   "setting": "camera latency 0 ms, execute up to 40 steps, replan where the motion stops",
+   "success": 30,
+   "n": 50,
+   "rate": 0.6,
+   "ci95": [
+    0.4618118910275937,
+    0.7239181021375425
+   ],
+   "outcomes": {
+    "success": 30,
+    "dropped": 20
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 8.754999999999999,
+   "paired_vs_base": {
+    "both_success": 26,
+    "base_only": 14,
+    "variant_only": 4,
+    "both_fail": 6,
+    "mcnemar_p": 0.0308837890625
+   }
+  },
+  {
+   "tag": "val_v5_exec40",
+   "ckpt": "outputs/checkpoints/act_v5/final.pt",
+   "setting": "camera latency 0 ms, execute 40 of 40 steps, then replan",
+   "success": 41,
+   "n": 50,
+   "rate": 0.82,
+   "ci95": [
+    0.6920368054529739,
+    0.902299172675462
+   ],
+   "outcomes": {
+    "success": 41,
+    "dropped": 5,
+    "jammed": 4
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 12.003658536585366,
+   "paired_vs_base": {
+    "both_success": 36,
+    "base_only": 4,
+    "variant_only": 5,
+    "both_fail": 5,
+    "mcnemar_p": 1.0
+   }
+  },
+  {
+   "tag": "val_v5_ros",
+   "ckpt": "outputs/checkpoints/act_v5/final.pt",
+   "setting": "camera latency 0 ms, execute up to 40 steps, replan where the motion stops",
+   "success": 37,
+   "n": 50,
+   "rate": 0.74,
+   "ci95": [
+    0.6044657801100008,
+    0.8412862034863262
+   ],
+   "outcomes": {
+    "success": 37,
+    "dropped": 10,
+    "jammed": 3
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 11.813513513513515,
+   "paired_vs_base": {
+    "both_success": 31,
+    "base_only": 9,
+    "variant_only": 6,
+    "both_fail": 4,
+    "mcnemar_p": 0.60723876953125
+   }
+  }
+ ]
+}

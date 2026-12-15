@@ -86,6 +86,9 @@ def main():
     ap.add_argument("--device", default="auto", help="auto | cpu | cuda | xpu")
     ap.add_argument("--sched", default="cosine", choices=["cosine", "const"])
     ap.add_argument("--ckpt-every", type=int, default=1000, help="overwrite <out>/last.pt for --resume")
+    ap.add_argument("--ckpt-seconds", type=float, default=60.0,
+                    help="also overwrite last.pt when this much time passed since the last save (0 = off); keeps a run "
+                         "moving when crashes come faster than --ckpt-every steps")
     ap.add_argument("--resume", action="store_true", help="continue from <out>/last.pt if it exists")
     ap.add_argument("--kp", type=int, default=0, help="keypoints per camera from a trainable CNN (0 = off)")
     ap.add_argument("--img-dir", default=None, help="raw image cache from cache_images.py (needed with --kp)")
@@ -150,6 +153,7 @@ def main():
     if new_log:
         w.writerow(["step", "loss", "l1", "kl", "lr", "sec_per_step"])
     t0, t_last = time.time(), time.time()
+    t_ckpt = time.time()
     run = {"loss": 0.0, "l1": 0.0, "kl": 0.0, "n": 0}
     model.train()
     while step < args.steps:
@@ -177,8 +181,9 @@ def main():
                 t_last = time.time()
             if step % args.save_every == 0:
                 save(f"step{step}")
-            if step % args.ckpt_every == 0:
+            if step % args.ckpt_every == 0 or (args.ckpt_seconds > 0 and time.time() - t_ckpt > args.ckpt_seconds):
                 save_last()
+                t_ckpt = time.time()
             if step >= args.steps:
                 break
     save("final")

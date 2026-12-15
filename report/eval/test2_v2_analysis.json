@@ -1,0 +1,103 @@
+{
+ "tag": "test2_v2",
+ "policy": {
+  "n": 50,
+  "outcomes": {
+   "success": 37,
+   "dropped": 12,
+   "timeout": 1
+  },
+  "by_group": {
+   "success": {
+    "n": 37,
+    "reached_hole": 37,
+    "released_after_insert": 37,
+    "abs_dx_mm": {
+     "median": 1.67,
+     "p90": 3.66,
+     "max": 5.25
+    },
+    "abs_dy_mm": {
+     "median": 2.25,
+     "p90": 4.63,
+     "max": 6.14
+    },
+    "abs_yaw_err_deg": {
+     "median": 1.08,
+     "p90": 2.01,
+     "max": 2.38
+    },
+    "tilt_deg": {
+     "median": 0.6,
+     "p90": 2.68,
+     "max": 4.82
+    },
+    "margin_mm": {
+     "median": -1.62,
+     "p90": -0.1,
+     "max": 1.11
+    },
+    "grasp_off_mm": {
+     "median": 4.36,
+     "p90": 7.67,
+     "max": 9.49
+    },
+    "slip_mm": {
+     "median": -0.08,
+     "p90": -0.07,
+     "max": 0.0
+    },
+    "max_depth_mm": {
+     "median": 42.12,
+     "p90": 42.76,
+     "max": 43.82
+    }
+   },
+   "other failure": {
+    "n": 13,
+    "reached_hole": 13,
+    "released_after_insert": 13,
+    "abs_dx_mm": {
+     "median": 1.49,
+     "p90": 2.93,
+     "max": 3.73
+    },
+    "abs_dy_mm": {
+     "median": 8.3,
+     "p90": 9.3,
+     "max": 15.1
+    },
+    "abs_yaw_err_deg": {
+     "median": 0.53,
+     "p90": 0.97,
+     "max": 1.21
+    },
+    "tilt_deg": {
+     "median": 0.76,
+     "p90": 3.05,
+     "max": 6.29
+    },
+    "margin_mm": {
+     "median": -7.06,
+     "p90": -4.93,
+     "max": -4.66
+    },
+    "grasp_off_mm": {
+     "median": 7.44,
+     "p90": 12.11,
+     "max": 13.71
+    },
+    "slip_mm": {
+     "median": -0.13,
+     "p90": -0.07,
+     "max": -0.07
+    },
+    "max_depth_mm": {
+     "median": 41.17,
+     "p90": 41.91,
+     "max": 43.16
+    }
+   }
+  }
+ }
+}

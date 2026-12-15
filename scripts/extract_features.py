@@ -69,9 +69,16 @@ def main():
                 imgs = f[name]["obs"][cam][:]
                 for b in range(0, L, args.batch):
                     x = to_tensor(imgs[b:b + args.batch]).to(dev)
+                    n = len(x)
                     for c in range(args.copies):
                         xc = x if c == 0 else augment(x, gen)
-                        feats[start + b:start + b + len(x), c, ci] = enc(xc).cpu().numpy().astype(np.float16)
+                        # Always run the encoder on full batches: on the Intel GPU, oneDNN failed to build the
+                        # convolution for one particular short batch (26 images). Pad with copies of the last
+                        # image and drop their outputs (padding comes after augmentation, so the random stream
+                        # and the features of the real images are unchanged).
+                        if n < args.batch:
+                            xc = torch.cat([xc, xc[-1:].expand(args.batch - n, -1, -1, -1)])
+                        feats[start + b:start + b + n, c, ci] = enc(xc)[:n].cpu().numpy().astype(np.float16)
             start += L
             done += 1
             if done % 10 == 0 or done == len(sel):

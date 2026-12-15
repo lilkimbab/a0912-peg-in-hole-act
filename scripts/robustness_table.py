@@ -28,6 +28,8 @@ def mcnemar_exact(b: int, c: int) -> float:
 def describe(s):
     if s["temporal_ensemble"]:
         ex = "temporal ensemble (predict every step)"
+    elif s.get("replan_on_stop"):
+        ex = f"execute up to {s['n_exec']} steps, replan where the motion stops"
     else:
         ex = f"execute {s['n_exec']} of 40 steps, then replan"
     return f"camera latency {s['latency_ms']:.0f} ms, {ex}"

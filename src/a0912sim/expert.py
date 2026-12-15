@@ -17,7 +17,7 @@ from .env import CONTROL_HZ, PegInHoleEnv
 from .ik import IK, down_mat, grasp_yaw
 
 PHASES = ["approach", "descend", "close", "lift", "transport", "align", "insert", "release",
-          "retreat", "wait"]
+          "retreat", "wait", "reopen", "turn", "reclose", "settle"]     # the last four only with regrasp=True
 NOISY_PHASES = {"approach", "lift", "transport", "align"}   # free-space motion only
 
 
@@ -56,6 +56,15 @@ class ExpertParams:
     # Variation that makes the demos show corrections (0 = the original, precise expert).
     grasp_offset: float = 0.0        # grasp point shifted by up to this much in x and y (m)
     approach_offset: float = 0.0     # approach ends 5 mm .. this far off the pre-grasp point (m); descend corrects
+    # Grasp orientation: the square peg can be held every 90 deg. 0 = the wrist yaw closest to HOME (fingers close
+    # along world x); 90 = fingers close along world y, the direction of the approach motion, so an over- or
+    # undershoot of the approach is pushed out by the closing fingers instead of staying as an in-hand offset.
+    grasp_turn_deg: float = 0.0
+    # Regrasp: close and lift the peg a little (hanging between the pads it centres along the closing axis), set it
+    # down and open, turn the wrist 90 deg, close again (centres the other axis). Closing on the table alone does not
+    # centre the peg: friction holds its base, it only tilts, and springs back when the fingers open.
+    regrasp: bool = False
+    settle_lift: float = 0.015       # m, lift height for the centring step of the regrasp
     transport_offset: float = 0.0    # transport ends 5 mm .. this far off the hole axis (m); align then corrects
 
 
@@ -141,7 +150,7 @@ class ScriptedExpert:
                           "transport_offset_mm": (t_off[:2] * 1e3).round(2).tolist()}
 
         peg_pos, peg_mat = self._peg_pose()
-        g_yaw = grasp_yaw(yaw_of(peg_mat))
+        g_yaw = grasp_yaw(yaw_of(peg_mat)) + np.deg2rad(p.grasp_turn_deg)
         top = peg_pos + [0, 0, cfg.peg_height / 2]
         grasp = top - [0, 0, p.grasp_below_top] + [g_off[0], g_off[1], 0]
         pre = grasp + [0, 0, p.pregrasp_height]
@@ -157,6 +166,19 @@ class ScriptedExpert:
                                  self._seg_time(d0, grasp, p.cruise_speed / 2), 0.0)
         self.phase = "close"
         yield from self._hold(p.close_time, 1.0)
+        if p.regrasp:
+            self.phase = "settle"
+            up = grasp + [0, 0, p.settle_lift]
+            yield from self._segment(grasp, g_yaw, lambda: up, lambda: g_yaw, p.min_seg_time / 2, 1.0)
+            yield from self._segment(up, g_yaw, lambda: grasp, lambda: g_yaw, p.min_seg_time / 2, 1.0)
+            self.phase = "reopen"
+            yield from self._hold(p.release_time, 0.0)
+            g_yaw2 = g_yaw - np.pi / 2 if g_yaw >= 0 else g_yaw + np.pi / 2    # turn toward the smaller wrist angle
+            self.phase = "turn"
+            yield from self._segment(grasp, g_yaw, lambda: grasp, lambda: g_yaw2, p.min_seg_time, 0.0)
+            g_yaw = g_yaw2
+            self.phase = "reclose"
+            yield from self._hold(p.close_time, 1.0)
 
         # Lift so that the peg bottom clears the fixture top by transport_clear.
         lift_z = hole_top[2] + p.transport_clear + (grasp[2] - (top[2] - cfg.peg_height))

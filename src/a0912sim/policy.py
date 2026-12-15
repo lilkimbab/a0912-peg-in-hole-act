@@ -5,6 +5,11 @@ Chunk execution
                (k = K executes the whole chunk open-loop before looking again)
   temporal_ensemble : predict every step and average all chunks that cover the current step,
                with weights exp(-m * age) (ACT, Zhao et al. 2023)
+  replan_on_stop : execute the chunk only until the first place where its commanded joint speed, after
+               having been fast (> v_high), drops to almost zero (< v_low), plus a few steps for the arm to
+               arrive, then predict again. The policy thus re-looks at the scene at the end of every motion
+               segment (above the peg, after the grasp, above the hole), where the arm is still and the demos
+               show how to correct a misalignment, instead of in the middle of a fast move.
 
 Camera latency (robustness test)
   The joint state is always current; the images given to the policy come from `latency_steps`
@@ -25,7 +30,8 @@ CAMS = ["front", "wrist"]
 
 class ACTPolicy:
     def __init__(self, ckpt_path, n_exec: int = 10, temporal_ensemble: bool = False, te_m: float = 0.01,
-                 latency_steps: int = 0, threads: int = 4, device: str = "cpu"):
+                 latency_steps: int = 0, threads: int = 4, device: str = "cpu", replan_on_stop: bool = False,
+                 v_high_deg: float = 0.5, v_low_deg: float = 0.1, settle_steps: int = 3, min_exec: int = 4):
         torch.set_num_threads(threads)
         self.dev = pick_device(device)
         ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
@@ -40,6 +46,9 @@ class ACTPolicy:
         self.te = temporal_ensemble
         self.te_m = te_m
         self.latency_steps = latency_steps
+        self.replan_on_stop = replan_on_stop
+        self.v_high, self.v_low = np.deg2rad(v_high_deg), np.deg2rad(v_low_deg)
+        self.settle_steps, self.min_exec = settle_steps, min_exec
         self.reset()
 
     def reset(self):
@@ -65,6 +74,19 @@ class ACTPolicy:
         self.infer_times.append(time.perf_counter() - t0)
         return a
 
+    def exec_length(self, chunk: np.ndarray) -> int:
+        """How many actions of a predicted chunk to execute before predicting again."""
+        if not self.replan_on_stop:
+            return self.n_exec
+        speed = np.abs(np.diff(chunk[:, :6], axis=0)).max(axis=1)     # rad per control step, step i -> i+1
+        fast = False
+        for i, v in enumerate(speed):
+            if v > self.v_high:
+                fast = True
+            elif fast and v < self.v_low and i + 1 >= self.min_exec:
+                return min(self.n_exec, i + 1 + self.settle_steps)
+        return self.n_exec
+
     def delayed(self, obs: dict) -> dict:
         """Joint state from now, images from `latency_steps` periods ago (oldest available at start)."""
         self.frames.append({k: obs[k] for k in ["img_front", "img_wrist", "t_front", "t_wrist"]})
@@ -84,7 +106,8 @@ class ACTPolicy:
             a = (acts * w[:, None]).sum(0) / w.sum()
         else:
             if not self.queue:
-                self.queue = list(self.predict_chunk(o)[: self.n_exec])
+                chunk = self.predict_chunk(o)
+                self.queue = list(chunk[: self.exec_length(chunk)])
             a = self.queue.pop(0).copy()
         self.t += 1
         a = a.copy()

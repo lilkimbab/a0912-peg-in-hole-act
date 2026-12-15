@@ -1,0 +1,39 @@
+{
+ "grasp_error_mm": 10.0,
+ "seeds": [
+  0,
+  29
+ ],
+ "results": {
+  "normal": {
+   "expert_success": "29/30",
+   "inhand_abs_x_median": 1.39,
+   "inhand_abs_y_median": 4.73,
+   "inhand_max_xy": {
+    "median": 4.73,
+    "p90": 8.69,
+    "max": 9.57
+   }
+  },
+  "turned": {
+   "expert_success": "30/30",
+   "inhand_abs_x_median": 4.84,
+   "inhand_abs_y_median": 1.14,
+   "inhand_max_xy": {
+    "median": 4.84,
+    "p90": 7.6,
+    "max": 8.56
+   }
+  },
+  "regrasp": {
+   "expert_success": "30/30",
+   "inhand_abs_x_median": 0.32,
+   "inhand_abs_y_median": 0.38,
+   "inhand_max_xy": {
+    "median": 0.58,
+    "p90": 2.32,
+    "max": 2.76
+   }
+  }
+ }
+}

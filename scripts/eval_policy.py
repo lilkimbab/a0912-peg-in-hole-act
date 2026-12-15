@@ -38,6 +38,11 @@ def main():
     ap.add_argument("--n", type=int, default=EVAL_EPISODES)
     ap.add_argument("--n-exec", type=int, default=10, help="actions executed per predicted chunk")
     ap.add_argument("--te", action="store_true", help="temporal ensembling (predict every step)")
+    ap.add_argument("--shift-mm", type=float, nargs=2, default=None, metavar=("DX", "DY"),
+                    help="DIAGNOSTIC: shift every commanded TCP position by (DX, DY) mm in world x/y (Jacobian step on "
+                         "the joint targets), to test whether a constant placement bias explains the failures")
+    ap.add_argument("--replan-on-stop", action="store_true",
+                    help="cut each chunk where its commanded motion comes to a stop and predict again there")
     ap.add_argument("--latency-ms", type=float, default=0.0, help="camera latency (multiple of 50 ms)")
     ap.add_argument("--videos", type=int, default=2, help="save up to N success and N failure videos")
     ap.add_argument("--threads", type=int, default=4)
@@ -46,8 +51,9 @@ def main():
 
     lat_steps = int(round(args.latency_ms / 1000 * CONTROL_HZ))
     pol = ACTPolicy(args.ckpt, n_exec=args.n_exec, temporal_ensemble=args.te, latency_steps=lat_steps,
-                    threads=args.threads, device=args.device)
+                    threads=args.threads, device=args.device, replan_on_stop=args.replan_on_stop)
     env = PegInHoleEnv(TaskConfig(wrist_mount=pol.wrist_mount), render=True)
+    act_fn = pol if args.shift_mm is None else ShiftedPolicy(pol, env, np.array(args.shift_mm) / 1e3)
     out_dir = ROOT / "outputs" / "eval"
     vid_dir = ROOT / "outputs" / "videos" / "eval" / args.tag
     results, saved, t0 = [], Counter(), time.time()
@@ -70,7 +76,7 @@ def main():
             continue
         pol.reset()
         log = StepLog()
-        r = run_episode(env, seed, pol, on_step=log)
+        r = run_episode(env, seed, act_fn, on_step=log)
         arrays = log.arrays(seed, env)
         traj.update(arrays)
         r.info = {"image_age_ms_mean": 1e3 * float(np.mean(pol.used_image_age)),
@@ -98,6 +104,8 @@ def main():
                "success": k, "rate": k / len(results), "ci95": [lo, hi],
                "outcomes": dict(Counter(r.outcome for r in results)),
                "n_exec": None if args.te else args.n_exec, "temporal_ensemble": args.te,
+               "replan_on_stop": args.replan_on_stop, "shift_mm": args.shift_mm,
+               "predictions_per_episode": float(np.mean([r.info["n_infer"] for r in results])),
                "latency_ms": args.latency_ms, "latency_steps": lat_steps,
                "measured_image_age_ms": float(np.mean([r.info["image_age_ms_mean"] for r in results])),
                "mean_success_time_s": float(np.mean([r.time_s for r in results if r.success])) if k else None,
@@ -110,6 +118,34 @@ def main():
                                                           "episodes": [asdict(r) for r in results]}, indent=1))
     np.savez_compressed(out_dir / f"{args.tag}_traj.npz", **traj)
     shutil.rmtree(part)
+
+
+class ShiftedPolicy:
+    """Diagnostic wrapper: moves each commanded joint target so that its TCP moves by a fixed world (dx, dy)."""
+
+    def __init__(self, pol, env, shift_xy):
+        import mujoco
+        self.pol, self.env, self.mj = pol, env, mujoco
+        self.d = mujoco.MjData(env.m)
+        self.site = env.m.site("gripper/pinch").id
+        self.shift = np.array([shift_xy[0], shift_xy[1], 0.0])
+        from a0912sim import robot as R
+        self.dofs = np.array([env.m.jnt_dofadr[env.m.joint(j).id] for j in R.ARM_JOINTS])
+
+    def __getattr__(self, name):          # used_image_age, infer_times, frames, reset ... of the wrapped policy
+        return getattr(self.pol, name)
+
+    def __call__(self, obs, k=None):
+        a = self.pol(obs, k)
+        self.d.qpos[:] = self.env.d.qpos
+        self.d.qpos[self.env.qadr] = a[:6]
+        self.mj.mj_kinematics(self.env.m, self.d)
+        self.mj.mj_comPos(self.env.m, self.d)
+        J = np.zeros((3, self.env.m.nv))
+        self.mj.mj_jacSite(self.env.m, self.d, J, None, self.site)
+        a = a.copy()
+        a[:6] += np.linalg.lstsq(J[:, self.dofs], self.shift, rcond=None)[0]
+        return a
 
 
 def record(env, pol, seed, path, tag):
