@@ -1,0 +1,76 @@
+{
+ "base": "main",
+ "runs": [
+  {
+   "tag": "main",
+   "ckpt": "outputs/checkpoints/act_main/final.pt",
+   "setting": "camera latency 0 ms, execute 10 of 40 steps, then replan",
+   "success": 14,
+   "n": 50,
+   "rate": 0.28,
+   "ci95": [
+    0.17474014357680362,
+    0.4166538714598967
+   ],
+   "outcomes": {
+    "success": 14,
+    "dropped": 35,
+    "jammed": 1
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 9.478571428571428,
+   "paired_vs_base": null
+  },
+  {
+   "tag": "main_v2",
+   "ckpt": "outputs/checkpoints/act_v2/final.pt",
+   "setting": "camera latency 0 ms, execute 10 of 40 steps, then replan",
+   "success": 27,
+   "n": 50,
+   "rate": 0.54,
+   "ci95": [
+    0.40398634328388083,
+    0.6703056539821737
+   ],
+   "outcomes": {
+    "success": 27,
+    "dropped": 23
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 9.196296296296296,
+   "paired_vs_base": {
+    "both_success": 11,
+    "base_only": 3,
+    "variant_only": 16,
+    "both_fail": 20,
+    "mcnemar_p": 0.004425048828125
+   }
+  },
+  {
+   "tag": "main_v3",
+   "ckpt": "outputs/checkpoints/act_v3/final.pt",
+   "setting": "camera latency 0 ms, execute 10 of 40 steps, then replan",
+   "success": 26,
+   "n": 50,
+   "rate": 0.52,
+   "ci95": [
+    0.3851151225880844,
+    0.6520308760449429
+   ],
+   "outcomes": {
+    "success": 26,
+    "dropped": 22,
+    "jammed": 2
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 9.448076923076924,
+   "paired_vs_base": {
+    "both_success": 8,
+    "base_only": 6,
+    "variant_only": 18,
+    "both_fail": 18,
+    "mcnemar_p": 0.022655844688415527
+   }
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 # environments
 .venv/
+.venv-xpu/
 __pycache__/
 *.pyc
 

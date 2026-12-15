@@ -80,3 +80,28 @@ def wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     c = (p + z**2 / (2 * n)) / den
     h = z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / den
     return float(c - h), float(c + h)
+
+
+class StepLog:
+    """Per-step ground-truth state for failure analysis (read-only; does not change the rollout)."""
+
+    def __init__(self):
+        self.rows = []
+
+    def __call__(self, obs, action, env):
+        d = env.d
+        ts = env.task_state()
+        tcp, _ = env.tcp_pose()
+        self.rows.append(np.concatenate([[env.time], obs["qpos"], action, d.xpos[env.peg_body],
+                                         d.xquat[env.peg_body], tcp, [ts.depth, ts.axis_err, ts.tilt_deg]]))
+
+    def arrays(self, seed, env):
+        L = env.layout
+        return {f"seed{seed}_steps": np.asarray(self.rows, dtype=np.float32),
+                f"seed{seed}_layout": np.array([*L.peg_xy, L.peg_yaw, *L.hole_xy, L.hole_yaw], dtype=np.float64)}
+
+
+STEP_COLUMNS = (["t"] + [f"q{i}" for i in range(1, 7)] + [f"a{i}" for i in range(1, 7)] + ["a_grip"]
+                + ["peg_x", "peg_y", "peg_z", "peg_qw", "peg_qx", "peg_qy", "peg_qz", "tcp_x", "tcp_y", "tcp_z",
+                   "depth", "axis_err", "tilt_deg"])
+

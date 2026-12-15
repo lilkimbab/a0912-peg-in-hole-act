@@ -53,6 +53,10 @@ class ExpertParams:
     close_time: float = 0.5
     release_time: float = 0.4
     retreat_height: float = 0.10
+    # Variation that makes the demos show corrections (0 = the original, precise expert).
+    grasp_offset: float = 0.0        # grasp point shifted by up to this much in x and y (m)
+    approach_offset: float = 0.0     # approach ends 5 mm .. this far off the pre-grasp point (m); descend corrects
+    transport_offset: float = 0.0    # transport ends 5 mm .. this far off the hole axis (m); align then corrects
 
 
 def min_jerk(s: float) -> float:
@@ -123,20 +127,34 @@ class ScriptedExpert:
         hole_top = env.d.site_xpos[env.hole_site].copy()
         hole_yaw = env.layout.hole_yaw
 
+        rng = np.random.default_rng(10_000_019 + env.layout.seed)      # per-episode, reproducible
+        g_off = rng.uniform(-p.grasp_offset, p.grasp_offset, 2) if p.grasp_offset > 0 else np.zeros(2)
+        def disk(r_max):       # random horizontal offset, 5 mm .. r_max
+            if r_max <= 0:
+                return np.zeros(3)
+            ang, rad = rng.uniform(0, 2 * np.pi), rng.uniform(0.005, r_max)
+            return np.array([rad * np.cos(ang), rad * np.sin(ang), 0.0])
+        t_off = disk(p.transport_offset)
+        a_off = disk(p.approach_offset)
+        self.variation = {"grasp_offset_mm": (g_off * 1e3).round(2).tolist(),
+                          "approach_offset_mm": (a_off[:2] * 1e3).round(2).tolist(),
+                          "transport_offset_mm": (t_off[:2] * 1e3).round(2).tolist()}
+
         peg_pos, peg_mat = self._peg_pose()
         g_yaw = grasp_yaw(yaw_of(peg_mat))
         top = peg_pos + [0, 0, cfg.peg_height / 2]
-        grasp = top - [0, 0, p.grasp_below_top]
+        grasp = top - [0, 0, p.grasp_below_top] + [g_off[0], g_off[1], 0]
         pre = grasp + [0, 0, p.pregrasp_height]
 
         tcp0, _ = env.tcp_pose()
         y0 = self._tcp_yaw()
         self.phase = "approach"
-        yield from self._segment(tcp0, y0, lambda: pre, lambda: g_yaw,
-                                 self._seg_time(tcp0, pre, p.cruise_speed), 0.0)
+        yield from self._segment(tcp0, y0, lambda: pre + a_off, lambda: g_yaw,
+                                 self._seg_time(tcp0, pre + a_off, p.cruise_speed), 0.0)
         self.phase = "descend"
-        yield from self._segment(pre, g_yaw, lambda: grasp, lambda: g_yaw,
-                                 self._seg_time(pre, grasp, p.cruise_speed / 2), 0.0)
+        d0 = env.tcp_pose()[0] if p.approach_offset > 0 else pre   # with an approach offset, correct from where we are
+        yield from self._segment(d0, g_yaw, lambda: grasp, lambda: g_yaw,
+                                 self._seg_time(d0, grasp, p.cruise_speed / 2), 0.0)
         self.phase = "close"
         yield from self._hold(p.close_time, 1.0)
 
@@ -163,7 +181,9 @@ class ScriptedExpert:
             peg_c = hole_top + [0, 0, bottom_above_hole + cfg.peg_height / 2]
             return peg_c - r @ off_tool, yaw
 
-        above = lambda: target(p.transport_clear)          # noqa: E731
+        def above():   # transport aims at a point off the hole axis by t_off; the align phase corrects it
+            pos, yaw = target(p.transport_clear)
+            return pos + t_off, yaw
         self.phase = "transport"
         t_pos, t_yaw = above()
         yield from self._segment(lift, g_yaw, lambda: above()[0], lambda: above()[1],

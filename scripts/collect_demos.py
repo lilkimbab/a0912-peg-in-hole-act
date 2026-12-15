@@ -42,18 +42,25 @@ def main():
     ap.add_argument("--n", type=int, default=100, help="number of successful demos to keep")
     ap.add_argument("--start-seed", type=int, default=TRAIN_SEED_START)
     ap.add_argument("--noise-deg", type=float, default=0.3)
+    ap.add_argument("--grasp-offset-mm", type=float, default=0.0, help="expert grasp point varied by +-this")
+    ap.add_argument("--approach-offset-mm", type=float, default=0.0,
+                    help="expert approach ends 5..this mm off the pre-grasp point; the descent corrects it")
+    ap.add_argument("--transport-offset-mm", type=float, default=0.0,
+                    help="expert transport ends 5..this mm off the hole; the align phase corrects it")
     ap.add_argument("--out", default=str(ROOT / "outputs" / "data" / "demos.hdf5"))
     ap.add_argument("--videos", type=int, default=2, help="save the first N demos as mp4")
     args = ap.parse_args()
 
     env = PegInHoleEnv(render=True)
-    expert = ScriptedExpert(env)
+    params = ExpertParams(grasp_offset=args.grasp_offset_mm / 1e3, transport_offset=args.transport_offset_mm / 1e3,
+                     approach_offset=args.approach_offset_mm / 1e3)
+    expert = ScriptedExpert(env, params)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     kept, tried, failed, t0 = 0, 0, [], time.time()
     with h5py.File(out, "w") as f:
         f.attrs["config"] = json.dumps(asdict(env.cfg))
-        f.attrs["expert_params"] = json.dumps(asdict(ExpertParams()))
+        f.attrs["expert_params"] = json.dumps(asdict(params))
         f.attrs["control_hz"] = CONTROL_HZ
         f.attrs["cameras"] = json.dumps([FRONT_CAM, WRIST_CAM])
         f.attrs["img_size"] = IMG_SIZE
@@ -91,6 +98,7 @@ def main():
                 continue
             g = f.create_group(f"episode_{kept:04d}")
             L = env.layout
+            g.attrs["expert_variation"] = json.dumps(expert.variation)
             g.attrs.update({"seed": seed, "length": len(buf["action"]), "time_s": res.time_s,
                             "peg_xy": L.peg_xy, "peg_yaw": L.peg_yaw, "hole_xy": L.hole_xy,
                             "hole_yaw": L.hole_yaw})
@@ -107,7 +115,7 @@ def main():
             g.create_dataset("phase", data=np.asarray(buf["phase"], np.int8))
             if kept < args.videos:
                 replay_video(env, expert, seed, args.noise_deg,
-                             ROOT / "outputs" / "videos" / f"demo_{kept:02d}_seed{seed}.mp4")
+                             ROOT / "outputs" / "videos" / f"{out.stem}_{kept:02d}_seed{seed}.mp4")
             kept += 1
             seed += 1
             if kept % 10 == 0:

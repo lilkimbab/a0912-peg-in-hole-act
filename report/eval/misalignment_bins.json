@@ -1,0 +1,61 @@
+{
+ "tags": [
+  "main",
+  "main_v2",
+  "main_v3",
+  "v2_exec40",
+  "final_test"
+ ],
+ "attempts": 249,
+ "bins": [
+  {
+   "offset_mm": [
+    0,
+    2
+   ],
+   "n": 26,
+   "success_rate": 1.0
+  },
+  {
+   "offset_mm": [
+    2,
+    4
+   ],
+   "n": 62,
+   "success_rate": 1.0
+  },
+  {
+   "offset_mm": [
+    4,
+    6
+   ],
+   "n": 59,
+   "success_rate": 0.864
+  },
+  {
+   "offset_mm": [
+    6,
+    8
+   ],
+   "n": 27,
+   "success_rate": 0.222
+  },
+  {
+   "offset_mm": [
+    8,
+    10
+   ],
+   "n": 31,
+   "success_rate": 0.0
+  },
+  {
+   "offset_mm": [
+    10,
+    1000
+   ],
+   "n": 44,
+   "success_rate": 0.0
+  }
+ ],
+ "offset": "max(|dx|, |dy|) of the peg axis in the hole frame at the first attempt"
+}

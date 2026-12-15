@@ -1,0 +1,99 @@
+{
+ "base": "main_v2",
+ "runs": [
+  {
+   "tag": "main_v2",
+   "ckpt": "outputs/checkpoints/act_v2/final.pt",
+   "setting": "camera latency 0 ms, execute 10 of 40 steps, then replan",
+   "success": 27,
+   "n": 50,
+   "rate": 0.54,
+   "ci95": [
+    0.40398634328388083,
+    0.6703056539821737
+   ],
+   "outcomes": {
+    "success": 27,
+    "dropped": 23
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 9.196296296296296,
+   "paired_vs_base": null
+  },
+  {
+   "tag": "v2_lat50",
+   "ckpt": "outputs/checkpoints/act_v2/final.pt",
+   "setting": "camera latency 50 ms, execute 10 of 40 steps, then replan",
+   "success": 26,
+   "n": 50,
+   "rate": 0.52,
+   "ci95": [
+    0.3851151225880844,
+    0.6520308760449429
+   ],
+   "outcomes": {
+    "success": 26,
+    "dropped": 24
+   },
+   "measured_image_age_ms": 49.800824588724794,
+   "mean_success_time_s": 9.390384615384615,
+   "paired_vs_base": {
+    "both_success": 22,
+    "base_only": 5,
+    "variant_only": 4,
+    "both_fail": 19,
+    "mcnemar_p": 1.0
+   }
+  },
+  {
+   "tag": "v2_lat100",
+   "ckpt": "outputs/checkpoints/act_v2/final.pt",
+   "setting": "camera latency 100 ms, execute 10 of 40 steps, then replan",
+   "success": 30,
+   "n": 50,
+   "rate": 0.6,
+   "ci95": [
+    0.4618118910275937,
+    0.7239181021375425
+   ],
+   "outcomes": {
+    "success": 30,
+    "dropped": 20
+   },
+   "measured_image_age_ms": 99.38259208397606,
+   "mean_success_time_s": 9.691666666666668,
+   "paired_vs_base": {
+    "both_success": 23,
+    "base_only": 4,
+    "variant_only": 7,
+    "both_fail": 16,
+    "mcnemar_p": 0.548828125
+   }
+  },
+  {
+   "tag": "v2_exec40",
+   "ckpt": "outputs/checkpoints/act_v2/final.pt",
+   "setting": "camera latency 0 ms, execute 40 of 40 steps, then replan",
+   "success": 37,
+   "n": 50,
+   "rate": 0.74,
+   "ci95": [
+    0.6044657801100008,
+    0.8412862034863262
+   ],
+   "outcomes": {
+    "success": 37,
+    "dropped": 13
+   },
+   "measured_image_age_ms": 0.0,
+   "mean_success_time_s": 9.300000000000002,
+   "paired_vs_base": {
+    "both_success": 23,
+    "base_only": 4,
+    "variant_only": 14,
+    "both_fail": 9,
+    "mcnemar_p": 0.0308837890625
+   }
+  }
+ ]
+}

@@ -15,8 +15,9 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from a0912sim.env import PegInHoleEnv  # noqa: E402
-from a0912sim.expert import NoiseInjector, ScriptedExpert  # noqa: E402
-from a0912sim.rollout import run_episode, wilson_ci  # noqa: E402
+from a0912sim.expert import ExpertParams, NoiseInjector, ScriptedExpert  # noqa: E402
+import numpy as np  # noqa: E402
+from a0912sim.rollout import StepLog, run_episode, wilson_ci  # noqa: E402
 
 
 def main():
@@ -24,12 +25,20 @@ def main():
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--start-seed", type=int, default=0)
     ap.add_argument("--noise-deg", type=float, default=0.0, help="DART noise on executed joint targets")
+    ap.add_argument("--grasp-offset-mm", type=float, default=0.0, help="expert grasp point varied by +-this")
+    ap.add_argument("--approach-offset-mm", type=float, default=0.0,
+                    help="expert approach ends 5..this mm off the pre-grasp point; the descent corrects it")
+    ap.add_argument("--transport-offset-mm", type=float, default=0.0,
+                    help="expert transport ends 5..this mm off the hole; the align phase corrects it")
     ap.add_argument("--out", default=str(ROOT / "outputs" / "expert_eval.json"))
+    ap.add_argument("--traj", action="store_true", help="also save per-step state to <out>_traj.npz")
     args = ap.parse_args()
 
     env = PegInHoleEnv(render=False)
-    expert = ScriptedExpert(env)
-    results, t0 = [], time.time()
+    expert = ScriptedExpert(env, ExpertParams(grasp_offset=args.grasp_offset_mm / 1e3,
+                                             transport_offset=args.transport_offset_mm / 1e3,
+                     approach_offset=args.approach_offset_mm / 1e3))
+    results, t0, traj = [], time.time(), {}
     for seed in range(args.start_seed, args.start_seed + args.n):
         gen = None
         noise = NoiseInjector(args.noise_deg, seed=seed)
@@ -41,15 +50,19 @@ def main():
             return noise(next(gen), expert.phase)
 
         expert.ik_fail = 0
-        r = run_episode(env, seed, act)
-        r.info = {"phase_at_end": expert.phase, "ik_fail_steps": expert.ik_fail}
+        log = StepLog() if args.traj else None
+        r = run_episode(env, seed, act, on_step=log)
+        if log is not None:
+            traj.update(log.arrays(seed, env))
+        r.info = {"phase_at_end": expert.phase, "ik_fail_steps": expert.ik_fail, **expert.variation}
         results.append(r)
         if not r.success:
             print(f"seed {seed}: {r.outcome} (phase {expert.phase}, depth {r.final_depth_mm:.1f} mm, "
                   f"axis {r.final_axis_err_mm:.1f} mm, tilt {r.final_tilt_deg:.1f})")
     k = sum(r.success for r in results)
     lo, hi = wilson_ci(k, len(results))
-    summary = {"noise_deg": args.noise_deg, "n": len(results), "success": k, "rate": k / len(results), "ci95": [lo, hi],
+    summary = {"noise_deg": args.noise_deg, "grasp_offset_mm": args.grasp_offset_mm,
+               "transport_offset_mm": args.transport_offset_mm, "n": len(results), "success": k, "rate": k / len(results), "ci95": [lo, hi],
                "outcomes": Counter(r.outcome for r in results),
                "mean_time_s": sum(r.time_s for r in results if r.success) / max(k, 1),
                "wall_s": time.time() - t0}
@@ -57,6 +70,8 @@ def main():
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps({"summary": summary, "episodes": [asdict(r) for r in results]},
                                          indent=1))
+    if args.traj:
+        np.savez_compressed(Path(args.out).with_name(Path(args.out).stem + "_traj.npz"), **traj)
 
 
 if __name__ == "__main__":

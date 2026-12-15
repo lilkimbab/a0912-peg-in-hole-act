@@ -1,0 +1,15 @@
+{
+ "seeds": "10002,10005,10008",
+ "offset_mm": 6.0,
+ "image_px": 128,
+ "fixture_vs_peg_shift_px_mean": {
+  "6 mm along x": {
+   "wrist": 3.23,
+   "front": 1.31
+  },
+  "6 mm along y": {
+   "wrist": 1.44,
+   "front": 1.93
+  }
+ }
+}

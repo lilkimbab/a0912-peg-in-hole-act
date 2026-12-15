@@ -1,0 +1,75 @@
+{
+  "episodes": 200,
+  "seeds": [
+    0,
+    202
+  ],
+  "expert_failed_seeds": [
+    [
+      18,
+      "dropped"
+    ],
+    [
+      39,
+      "dropped"
+    ],
+    [
+      177,
+      "dropped"
+    ]
+  ],
+  "frames": 35612,
+  "length_steps": {
+    "mean": 178.06,
+    "min": 166,
+    "max": 192
+  },
+  "episode_time_s_mean": 8.903,
+  "noise_deg": 0.3,
+  "file_MB": 978.6,
+  "max_control_period_jitter_s": 1.669497873280079e-14,
+  "eval_seeds": [
+    10000,
+    10049
+  ],
+  "eval_to_nearest_train_layout_mm": {
+    "mean": 17.572626781025086,
+    "min": 7.643821020271574
+  },
+  "peg_yaw_deg_range": [
+    -29.889183139825356,
+    29.421712833615747
+  ],
+  "hole_yaw_deg_range": [
+    -14.973239352557835,
+    14.965671294055158
+  ],
+  "expert_params": {
+    "grasp_below_top": 0.018,
+    "pregrasp_height": 0.1,
+    "transport_clear": 0.05,
+    "align_height": 0.008,
+    "insert_depth": 0.025,
+    "insert_speed": 0.02,
+    "cruise_speed": 0.2,
+    "min_seg_time": 0.8,
+    "close_time": 0.5,
+    "release_time": 0.4,
+    "retreat_height": 0.1,
+    "grasp_offset": 0.008,
+    "approach_offset": 0.015,
+    "transport_offset": 0.015
+  },
+  "grasp_offset_mm_norm": {
+    "mean": 6.17,
+    "max": 10.48
+  },
+  "approach_offset_mm_norm": {
+    "mean": 10.0,
+    "max": 14.94
+  },
+  "transport_offset_mm_norm": {
+    "mean": 10.26,
+    "max": 15.0
+  }
+}
