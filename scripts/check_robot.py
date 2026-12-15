@@ -39,7 +39,16 @@ rng = np.random.default_rng(0)
 
 # ---------------------------------------------------------------- 1. kinematics cross-check
 def check_fk():
-    ref_xml = (DOOSAN_DIR / "dsr_description2/mujoco_models/a0912/a0912.xml").read_text()
+    ref_path = DOOSAN_DIR / "dsr_description2/mujoco_models/a0912/a0912.xml"
+    if not ref_path.exists():
+        # The reference is Doosan's own MJCF from third_party/ (not in git; scripts/fetch_assets.py downloads it).
+        # Skip only this check and keep the result already recorded in report/robot_check.json.
+        print("FK cross-check skipped: run scripts/fetch_assets.py first to download Doosan's MJCF", flush=True)
+        prev = ROOT / "report" / "robot_check.json"
+        old = json.loads(prev.read_text(encoding="utf-8")).get("fk_vs_doosan_mjcf") if prev.exists() else None
+        RES["fk_vs_doosan_mjcf"] = old or {"skipped": "third_party/doosan-robot2 not downloaded"}
+        return
+    ref_xml = ref_path.read_text()
     ref_xml = re.sub(r"<mesh [^>]*/>", "", ref_xml)            # meshes not needed for FK
     ref_xml = re.sub(r"<geom [^>]*/>", "", ref_xml)
     ref = mujoco.MjModel.from_xml_string(ref_xml)

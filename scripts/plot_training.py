@@ -17,8 +17,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = {"act_main": "model 1 (100 demos)", "act_v2": "model 2 (corrective demos)",
-          "act_v3": "model 3 (+ keypoints)", "act_v4": "model 4 (side wrist camera)"}
-COLORS = ["#257de0", "#f47230", "#00b894", "#6a4ce2"]
+          "act_v3": "model 3 (+ keypoints)", "act_v4": "model 4 (side wrist camera)",
+          "act_v5": "model 5 (regrasp, final)"}
+COLORS = ["#257de0", "#f47230", "#00b894", "#6a4ce2", "#ec4647"]
 
 
 def main():
@@ -28,6 +29,7 @@ def main():
     fig, ax = plt.subplots(figsize=(6.4, 3.8), dpi=150)
     out_dir = ROOT / "report" / "training"
     out_dir.mkdir(parents=True, exist_ok=True)
+    assert len(args.runs) <= len(COLORS), "add colours for more runs"
     for run, col in zip(args.runs, COLORS):
         d = ROOT / "outputs" / "checkpoints" / run
         rows = list(csv.DictReader(open(d / "train_log.csv", newline="")))

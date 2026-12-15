@@ -139,13 +139,13 @@ def plot(rows, expert_rows, cfg, path, title):
                   fontsize=8.5)
     ax.set_ylabel("max(|dx|, |dy|) of the peg axis (mm)")
     ax.set_xlim(-0.25, max(8, ax.get_xlim()[1]))
-    ax.set_ylim(0, max(4, ax.get_ylim()[1]))
+    ax.set_ylim(0, max(4, ax.get_ylim()[1] * 1.3))      # head room so the legend does not hide points
     ax.grid(color="#eeeeee", lw=0.8)
     ax.set_axisbelow(True)
     for s in ["top", "right"]:
         ax.spines[s].set_visible(False)
     ax.set_title(title, fontsize=10, loc="left")
-    ax.legend(fontsize=8, frameon=False, loc="upper right")
+    ax.legend(fontsize=8, frameon=False, loc="upper right", scatterpoints=1)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
@@ -156,6 +156,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True, help="evaluation tag (outputs/eval/<tag>.json)")
     ap.add_argument("--expert", default=None, help="run_expert.py --traj output on the same seeds, for reference")
+    ap.add_argument("--title", default=None, help="figure title (default: the tag)")
     args = ap.parse_args()
     cfg = TaskConfig()
     rows = analyse(ROOT / "outputs" / "eval" / f"{args.tag}.json", cfg)
@@ -172,7 +173,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=1), encoding="utf-8")
     plot(rows, expert_rows, cfg, ROOT / "report" / "figures" / f"eval_{args.tag}_attempt.png",
-         f"Peg pose when it first reaches the hole  [{args.tag}]")
+         args.title or f"Peg pose when it first reaches the hole  [{args.tag}]")
     print(json.dumps(res, indent=1))
 
 

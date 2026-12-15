@@ -16,8 +16,8 @@
 |---|---|---|
 | 1 | 로봇 모델 변환·결합·점검, 장면, 성공 조건 | 완료 |
 | 2 | 스크립트 전문가, 시연 데이터 | 완료 |
-| 3 | ACT 학습(3개 모델), 평가, 실패 분석, 강건성 시험 | 완료 |
-| 4 | 리포트 마무리, 처음부터 다시 실행해 재현 확인 | 진행 중 |
+| 3 | ACT 학습(5개 모델), 평가, 실패 분석, 강건성 시험 | 완료 |
+| 4 | 리포트, 결과 영상, 체크포인트·데이터 정리, 새로 받은 저장소에서 재현 확인 | 완료 |
 
 ## 설치
 
@@ -40,6 +40,30 @@ uv pip install --python .venv-xpu/Scripts/python.exe torch torchvision --index-u
 uv pip install --python .venv-xpu/Scripts/python.exe -e .
 ```
 
+## 빠른 확인 (내려받기 없이)
+
+최종 모델의 체크포인트(`checkpoints/act_v5.pt`, 27 MB)가 저장소에 들어 있다. 설치 뒤 바로 시험 시드에서 몇 회 돌려 볼 수 있다.
+CPU만으로 한 회에 30초~1분 걸리고, 처음 한 번은 ImageNet ResNet18 가중치(약 45 MB)를 torchvision이 내려받는다.
+
+```bash
+uv sync
+uv run python scripts/eval_policy.py --ckpt checkpoints/act_v5.pt --tag quick --start-seed 40000 --n 3 --n-exec 40 --videos 1
+#   -> outputs/eval/quick.json, outputs/videos/eval/quick/*.mp4 (성공·실패 영상)
+```
+
+리포트의 시험 시드 결과(41/50)는 `--n 50`으로 같은 명령을 돌린 것이다. 같은 시드라도 CPU 스레드 수나 장치(CPU, GPU)가 다르면
+부동소수점 계산 순서가 달라져 일부 회의 결과가 바뀔 수 있다.
+
+## 내려받기
+
+용량이 큰 결과는 git에 넣지 않고 따로 올렸다. `scripts/package_release.py`로 만든 묶음이고, `SHA256SUMS.txt`로 받은 파일을 확인할 수 있다.
+
+| 파일 | 크기 | 내용 | 링크 |
+|---|---|---|---|
+| `checkpoints.zip` | 124 MB | 다섯 모델의 체크포인트, 학습 기록 | (제출 시 기입) |
+| `demos_v5.hdf5` | 1.2 GB | 최종 모델의 시연 200개 (`outputs/data/`에 둔다) | (제출 시 기입) |
+| `eval_records.zip` | 91 MB | 모든 평가의 결과·스텝별 기록(`outputs/eval/`), 평가 영상 | (제출 시 기입) |
+
 ## 실행
 
 ```bash
@@ -48,6 +72,7 @@ uv run python scripts/fetch_assets.py     # doosan-robot2, mujoco_menagerie를 �
 uv run python scripts/build_robot.py      # .dae -> .stl, URDF -> MJCF, 그리퍼 결합 -> assets/robot/a0912_2f85.xml
 
 # 모델 점검 (약 1분): 관절 한계, 서보 응답, 그리퍼 개폐, 충돌, 집어 들기, IK, 두산 MJCF와 FK 비교
+# (두산 MJCF와의 FK 비교는 fetch_assets.py로 원본을 받은 뒤에만 다시 계산하고, 없으면 기록된 값을 그대로 둔다)
 uv run python scripts/check_robot.py      # -> report/robot_check.json, report/figures/*.png
 
 # 성공 조건 점검: 못을 손으로 배치한 5가지 경우의 판정
