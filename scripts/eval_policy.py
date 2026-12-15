@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from a0912sim.env import CONTROL_HZ, PegInHoleEnv  # noqa: E402
 from a0912sim.policy import ACTPolicy  # noqa: E402
 from a0912sim.rollout import EpisodeResult, StepLog, run_episode, wilson_ci  # noqa: E402
-from a0912sim.task import EVAL_EPISODES, EVAL_SEED_START  # noqa: E402
+from a0912sim.task import EVAL_EPISODES, EVAL_SEED_START, TaskConfig  # noqa: E402
 from a0912sim.video import EpisodeVideo  # noqa: E402
 
 
@@ -45,9 +45,9 @@ def main():
     args = ap.parse_args()
 
     lat_steps = int(round(args.latency_ms / 1000 * CONTROL_HZ))
-    env = PegInHoleEnv(render=True)
     pol = ACTPolicy(args.ckpt, n_exec=args.n_exec, temporal_ensemble=args.te, latency_steps=lat_steps,
                     threads=args.threads, device=args.device)
+    env = PegInHoleEnv(TaskConfig(wrist_mount=pol.wrist_mount), render=True)
     out_dir = ROOT / "outputs" / "eval"
     vid_dir = ROOT / "outputs" / "videos" / "eval" / args.tag
     results, saved, t0 = [], Counter(), time.time()
@@ -101,7 +101,8 @@ def main():
                "latency_ms": args.latency_ms, "latency_steps": lat_steps,
                "measured_image_age_ms": float(np.mean([r.info["image_age_ms_mean"] for r in results])),
                "mean_success_time_s": float(np.mean([r.time_s for r in results if r.success])) if k else None,
-               "device": args.device, "infer_ms_mean": float(np.mean([r.info["infer_ms_mean"] for r in results])),
+               "wrist_mount": pol.wrist_mount, "device": args.device,
+               "infer_ms_mean": float(np.mean([r.info["infer_ms_mean"] for r in results])),
                "wall_min_last_run": round((time.time() - t0) / 60, 1)}
     print(json.dumps(summary, indent=1))
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,9 @@
+{
+ "name": "act_v3",
+ "device": "xpu",
+ "steps": 20000,
+ "minutes_last_run": 150.0,
+ "resumes": 0,
+ "params_M": 7.2,
+ "samples": 35612
+}

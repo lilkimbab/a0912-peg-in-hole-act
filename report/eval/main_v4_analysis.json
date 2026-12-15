@@ -1,0 +1,155 @@
+{
+ "tag": "main_v4",
+ "policy": {
+  "n": 50,
+  "outcomes": {
+   "success": 21,
+   "dropped": 29
+  },
+  "by_group": {
+   "success": {
+    "n": 21,
+    "reached_hole": 21,
+    "released_after_insert": 21,
+    "abs_dx_mm": {
+     "median": 0.8,
+     "p90": 2.91,
+     "max": 3.3
+    },
+    "abs_dy_mm": {
+     "median": 4.07,
+     "p90": 5.07,
+     "max": 5.89
+    },
+    "abs_yaw_err_deg": {
+     "median": 0.63,
+     "p90": 1.51,
+     "max": 2.8
+    },
+    "tilt_deg": {
+     "median": 1.74,
+     "p90": 4.21,
+     "max": 5.1
+    },
+    "margin_mm": {
+     "median": -2.61,
+     "p90": -1.21,
+     "max": 0.47
+    },
+    "grasp_off_mm": {
+     "median": 7.36,
+     "p90": 10.47,
+     "max": 11.26
+    },
+    "slip_mm": {
+     "median": -0.09,
+     "p90": -0.06,
+     "max": -0.04
+    },
+    "max_depth_mm": {
+     "median": 41.73,
+     "p90": 42.49,
+     "max": 43.77
+    }
+   },
+   "other failure": {
+    "n": 29,
+    "reached_hole": 27,
+    "released_after_insert": 29,
+    "abs_dx_mm": {
+     "median": 1.72,
+     "p90": 3.83,
+     "max": 5.72
+    },
+    "abs_dy_mm": {
+     "median": 9.19,
+     "p90": 13.53,
+     "max": 16.4
+    },
+    "abs_yaw_err_deg": {
+     "median": 0.52,
+     "p90": 1.55,
+     "max": 1.94
+    },
+    "tilt_deg": {
+     "median": 2.68,
+     "p90": 6.04,
+     "max": 11.66
+    },
+    "margin_mm": {
+     "median": -7.78,
+     "p90": -5.02,
+     "max": -4.5
+    },
+    "grasp_off_mm": {
+     "median": 11.86,
+     "p90": 17.74,
+     "max": 20.37
+    },
+    "slip_mm": {
+     "median": -0.12,
+     "p90": -0.07,
+     "max": -0.05
+    },
+    "max_depth_mm": {
+     "median": 40.27,
+     "p90": 41.72,
+     "max": 41.96
+    }
+   }
+  }
+ },
+ "expert_same_seeds": {
+  "n": 50,
+  "outcomes": {
+   "success": 50
+  },
+  "by_group": {
+   "success": {
+    "n": 50,
+    "reached_hole": 50,
+    "released_after_insert": 50,
+    "abs_dx_mm": {
+     "median": 0.14,
+     "p90": 0.17,
+     "max": 0.17
+    },
+    "abs_dy_mm": {
+     "median": 0.21,
+     "p90": 0.51,
+     "max": 0.64
+    },
+    "abs_yaw_err_deg": {
+     "median": 0.0,
+     "p90": 0.0,
+     "max": 0.0
+    },
+    "tilt_deg": {
+     "median": 0.35,
+     "p90": 0.77,
+     "max": 0.92
+    },
+    "margin_mm": {
+     "median": 1.29,
+     "p90": 1.37,
+     "max": 1.38
+    },
+    "grasp_off_mm": {
+     "median": 0.25,
+     "p90": 0.32,
+     "max": 0.35
+    },
+    "slip_mm": {
+     "median": -0.07,
+     "p90": -0.07,
+     "max": -0.06
+    },
+    "max_depth_mm": {
+     "median": 42.23,
+     "p90": 42.75,
+     "max": 42.75
+    }
+   }
+  }
+ }
+}

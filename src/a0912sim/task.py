@@ -28,6 +28,9 @@ class TaskConfig:
     success_hold: float = 1.0         # s
     max_episode_time: float = 20.0    # s
 
+    # Wrist camera mount (scene.WRIST_MOUNTS). "back": models 1-3, "side": final camera study (DECISIONS D35).
+    wrist_mount: str = "back"
+
     @property
     def hole_width(self) -> float:
         return self.peg_width + self.clearance

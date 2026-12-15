@@ -33,7 +33,7 @@ from a0912sim.env import CONTROL_HZ, PegInHoleEnv  # noqa: E402
 from a0912sim.expert import PHASES, ExpertParams, NoiseInjector, ScriptedExpert  # noqa: E402
 from a0912sim.rollout import run_episode  # noqa: E402
 from a0912sim.scene import FRONT_CAM, IMG_SIZE, WRIST_CAM  # noqa: E402
-from a0912sim.task import TRAIN_SEED_START  # noqa: E402
+from a0912sim.task import TRAIN_SEED_START, TaskConfig  # noqa: E402
 from a0912sim.video import EpisodeVideo  # noqa: E402
 
 
@@ -47,11 +47,12 @@ def main():
                     help="expert approach ends 5..this mm off the pre-grasp point; the descent corrects it")
     ap.add_argument("--transport-offset-mm", type=float, default=0.0,
                     help="expert transport ends 5..this mm off the hole; the align phase corrects it")
+    ap.add_argument("--wrist-mount", default="back", choices=["back", "side"], help="wrist camera mount")
     ap.add_argument("--out", default=str(ROOT / "outputs" / "data" / "demos.hdf5"))
     ap.add_argument("--videos", type=int, default=2, help="save the first N demos as mp4")
     args = ap.parse_args()
 
-    env = PegInHoleEnv(render=True)
+    env = PegInHoleEnv(TaskConfig(wrist_mount=args.wrist_mount), render=True)
     params = ExpertParams(grasp_offset=args.grasp_offset_mm / 1e3, transport_offset=args.transport_offset_mm / 1e3,
                      approach_offset=args.approach_offset_mm / 1e3)
     expert = ScriptedExpert(env, params)

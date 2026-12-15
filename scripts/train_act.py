@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 os.environ.setdefault("OMP_NUM_THREADS", "4")
+import h5py  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
@@ -104,6 +105,8 @@ def main():
                     dec_layers=args.dec_layers, dropout=args.dropout, kl_weight=args.kl_weight,
                     ffn=4 * args.d_model, kp_per_cam=args.kp)
     dev = pick_device(args.device)
+    with h5py.File(args.demos, "r") as f:       # the camera the demos were rendered with
+        wrist_mount = json.loads(f.attrs["config"]).get("wrist_mount", "back")
     model = ACT(cfg).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
@@ -118,7 +121,7 @@ def main():
         torch.save({"model": {k: v.detach().cpu() for k, v in model.state_dict().items()}, "cfg": cfg.to_dict(),
                     "stats": {k: v.tolist() for k, v in ds.stats.items()},
                     "args": vars(args), "feat_meta": {k: ds.meta[k] for k in ["encoder", "tokens", "feat_dim", "cams"]},
-                    "step": step}, out / f"{tag}.pt")
+                    "step": step, "wrist_mount": wrist_mount}, out / f"{tag}.pt")
 
     def save_last():                     # full training state; written to a temp file first, then swapped in
         torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "step": step,

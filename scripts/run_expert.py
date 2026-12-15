@@ -18,6 +18,7 @@ from a0912sim.env import PegInHoleEnv  # noqa: E402
 from a0912sim.expert import ExpertParams, NoiseInjector, ScriptedExpert  # noqa: E402
 import numpy as np  # noqa: E402
 from a0912sim.rollout import StepLog, run_episode, wilson_ci  # noqa: E402
+from a0912sim.task import TaskConfig  # noqa: E402
 
 
 def main():
@@ -30,11 +31,12 @@ def main():
                     help="expert approach ends 5..this mm off the pre-grasp point; the descent corrects it")
     ap.add_argument("--transport-offset-mm", type=float, default=0.0,
                     help="expert transport ends 5..this mm off the hole; the align phase corrects it")
+    ap.add_argument("--wrist-mount", default="back", choices=["back", "side"], help="wrist camera mount")
     ap.add_argument("--out", default=str(ROOT / "outputs" / "expert_eval.json"))
     ap.add_argument("--traj", action="store_true", help="also save per-step state to <out>_traj.npz")
     args = ap.parse_args()
 
-    env = PegInHoleEnv(render=False)
+    env = PegInHoleEnv(TaskConfig(wrist_mount=args.wrist_mount), render=False)
     expert = ScriptedExpert(env, ExpertParams(grasp_offset=args.grasp_offset_mm / 1e3,
                                              transport_offset=args.transport_offset_mm / 1e3,
                      approach_offset=args.approach_offset_mm / 1e3))

@@ -65,7 +65,7 @@ uv run python scripts/data_stats.py                                        # -> 
 uv run --with "lerobot[dataset]==0.7.1" python scripts/export_lerobot.py   # -> outputs/data/lerobot_a0912_peg/
 ```
 
-학습과 평가. 모델은 세 번 만들었다(1차 → 실패 분석 → 데이터 개선 → 인식 개선, DECISIONS.md D24~D28).
+학습과 평가. 모델은 네 번 만들었다(1차 → 실패 분석 → 데이터 개선 → 인식 개선 → 카메라 위치, DECISIONS.md D24~D36).
 아래 시간은 Intel Arc 140V 내장 GPU 기준이고, `uv run python` 대신 `.venv-xpu/Scripts/python.exe`로 실행했다.
 학습이 GPU 메모리 오류 등으로 멈추면 같은 명령에 `--resume`을 붙여 마지막 저장 지점(500스텝마다)부터 잇는다.
 평가도 멈춘 곳부터 다시 돈다(같은 `--tag`로 다시 실행).
@@ -99,22 +99,35 @@ uv run python scripts/train_act.py --demos outputs/data/demos_v2.hdf5 --feat-dir
     --img-dir outputs/features/v2_img --kp 16 --name act_v3 --steps 20000 --batch 64 --ckpt-every 500
 uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v3/final.pt --tag main_v3
 
+# 4차 모델: 2차와 같은 시연 설정, 손목 카메라만 손끝 옆으로 (후보 위치 비교: compare_wrist_mounts.py)
+uv run python scripts/compare_wrist_mounts.py           # -> report/eval/wrist_mount_candidates.json
+uv run python scripts/collect_demos.py --n 200 --noise-deg 0.3 --grasp-offset-mm 8 --approach-offset-mm 15 \
+    --transport-offset-mm 15 --wrist-mount side --out outputs/data/demos_v4.hdf5
+uv run python scripts/extract_features.py --src outputs/data/demos_v4.hdf5 --out outputs/features/v4_c4 --copies 4
+uv run python scripts/train_act.py --demos outputs/data/demos_v4.hdf5 --feat-dir outputs/features/v4_c4 \
+    --name act_v4 --steps 20000 --batch 64 --ckpt-every 500
+uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v4/final.pt --tag main_v4   # 카메라 위치는 체크포인트에서 읽음
+
 # 실패 분석: 못이 구멍에 처음 닿는 순간의 위치·yaw 오차, 집기 오차 (전문가를 같은 시드에서 돌려 비교 기준으로 씀)
 uv run python scripts/run_expert.py --n 50 --start-seed 10000 --out outputs/eval/expert_seeds10000.json --traj
 uv run python scripts/analyze_eval.py --tag main --expert outputs/eval/expert_seeds10000.json
                                      # -> report/eval/main_analysis.json, report/figures/eval_main_attempt.png
 uv run python scripts/figure_wrist_view.py           # 6 mm 어긋남이 카메라에 몇 px로 보이는지 -> report/eval/view_offset.json
-uv run python scripts/misalignment_bins.py --tags main main_v2 main_v3 v2_exec40 final_test   # 어긋남별 성공률
+uv run python scripts/misalignment_bins.py --tags main main_v2 main_v3 main_v4 v2_exec40 v4_exec40 final_test   # 어긋남별 성공률
+uv run python scripts/plot_training.py --runs act_main act_v2 act_v3 act_v4     # -> report/figures/training_loss.png
 
 # 모델 간 비교: 같은 50개 시드에서 짝 비교(McNemar)
-uv run python scripts/robustness_table.py --base main --variants main_v2 main_v3 --name model_versions
+uv run python scripts/robustness_table.py --base main --variants main_v2 main_v3 main_v4 v2_exec40 v4_exec40 --name model_versions
 
 # 실행 방식과 최종 모델 선택은 검증 시드 20000~20049에서 (DECISIONS.md D30)
 uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v2/final.pt --tag val_v2_exec10 --start-seed 20000
 uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v2/final.pt --tag val_v2_exec40 --start-seed 20000 --n-exec 40
 uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v3/final.pt --tag val_v3_exec10 --start-seed 20000
 uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v3/final.pt --tag val_v3_exec40 --start-seed 20000 --n-exec 40
-uv run python scripts/robustness_table.py --base val_v2_exec10 --variants val_v2_exec40 val_v3_exec10 val_v3_exec40 --name validation_models
+uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v4/final.pt --tag val_v4_exec10 --start-seed 20000
+uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v4/final.pt --tag val_v4_exec40 --start-seed 20000 --n-exec 40
+uv run python scripts/robustness_table.py --base val_v2_exec40 --variants val_v2_exec10 val_v3_exec40 val_v4_exec40 val_v4_exec10 \
+    --name validation_models_v4
 
 # 최종 시험: 최종 모델(2차) + 40스텝 전체 실행, 한 번도 쓰지 않은 시드 30000~30049에서 한 번
 uv run python scripts/eval_policy.py --ckpt outputs/checkpoints/act_v2/final.pt --tag final_test --start-seed 30000 --n-exec 40 --videos 3
@@ -138,10 +151,13 @@ uv run python scripts/robustness_table.py --base v2_exec40 --variants v2e40_lat5
 | 2차 | 어긋났다 바로잡는 시연 200개 | 10스텝 실행 후 재계획 | 27/50 (54%) | 24/50 (48%) | |
 | 2차 (최종) | | 40스텝 전체 실행 후 재계획 | 37/50 (74%) | 40/50 (80%) | **41/50 (82%)** |
 | 3차 | 2차 + 학습되는 공간 소프트맥스 키포인트 | 10스텝 / 40스텝 | 26/50 (52%) / - | 23/50 (46%) / 35/50 (70%) | |
+| 4차 | 2차 + 손목 카메라를 손끝 옆으로 이동 | 10스텝 / 40스텝 | 21/50 (42%) / 35/50 (70%) | 20/50 (40%) / 38/50 (76%) | |
 
 - 평가 시드는 처음부터 정한 평가용, 검증 시드는 1차 결과 이후의 선택(실행 방식, 최종 모델)용, 시험 시드는 최종 확인에 한 번만 썼다.
-- 실패는 거의 모두 "못을 한쪽으로 치우쳐 잡고 → 구멍에서 y 방향으로 어긋나 테두리에 얹힌 채 그리퍼를 열어 쓰러짐"이었다.
-  y 방향 어긋남은 두 카메라 모두에서 6 mm당 1~2 px로만 보인다(`report/figures/wrist_view_offset.png`). 자세한 분석은 리포트 6절.
+- 실패는 거의 모두 "다가가기 끝에서 지나쳐 못을 치우쳐 잡고 → 구멍에서 y 방향으로 어긋나 테두리에 얹힌 채 그리퍼를 열어 쓰러짐"이었다.
+  구멍 진입 순간의 어긋남이 4 mm 미만이면 모두 성공, 8 mm 이상이면 모두 실패했다(347회).
+- 처음에는 y 방향이 카메라에 잘 안 보이는 것이 원인이라고 보았지만(6 mm당 1~2 px), 영상 처리를 바꾼 3차와 카메라를 옮긴 4차가
+  모두 효과가 없어서, 남은 원인은 동작(청크 실행 시점과 바로잡는 동작)으로 정정했다. 자세한 분석은 리포트 6절, DECISIONS.md D36.
 - 강건성 시험(최종 설정, 평가 시드 짝 비교): `report/eval/robustness_final.md`
 
 ## 폴더 구조

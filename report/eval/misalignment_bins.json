@@ -3,17 +3,19 @@
   "main",
   "main_v2",
   "main_v3",
+  "main_v4",
   "v2_exec40",
+  "v4_exec40",
   "final_test"
  ],
- "attempts": 249,
+ "attempts": 347,
  "bins": [
   {
    "offset_mm": [
     0,
     2
    ],
-   "n": 26,
+   "n": 33,
    "success_rate": 1.0
   },
   {
@@ -21,7 +23,7 @@
     2,
     4
    ],
-   "n": 62,
+   "n": 82,
    "success_rate": 1.0
   },
   {
@@ -29,23 +31,23 @@
     4,
     6
    ],
-   "n": 59,
-   "success_rate": 0.864
+   "n": 89,
+   "success_rate": 0.888
   },
   {
    "offset_mm": [
     6,
     8
    ],
-   "n": 27,
-   "success_rate": 0.222
+   "n": 43,
+   "success_rate": 0.163
   },
   {
    "offset_mm": [
     8,
     10
    ],
-   "n": 31,
+   "n": 41,
    "success_rate": 0.0
   },
   {
@@ -53,7 +55,7 @@
     10,
     1000
    ],
-   "n": 44,
+   "n": 59,
    "success_rate": 0.0
   }
  ],

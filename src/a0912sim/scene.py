@@ -25,6 +25,20 @@ def look_at_quat(pos, target, up=(0, 0, 1)) -> np.ndarray:
     return q
 
 
+# Wrist camera mounts in the gripper-base frame (z toward the fingertips, fingers close along y; the pinch
+# point is at z = 0.145).
+#   back : beside the gripper body along x, looking past the fingertips (models 1-3). A misalignment along the
+#          gripper x axis (world y at the home wrist yaw) is nearly along its line of sight: a 6 mm offset moves the
+#          fixture only ~1.4 px in the 128 px image.
+#   side : beside the fingertips along y (the fingers' closing direction), 11 cm out and 12 cm down, looking at
+#          the peg tip from the side. The same 6 mm offset moves the fixture ~4.9 px (x: 3.6 px). On a real robot
+#          this is a camera on a bracket next to the fingers; it stays ~6 cm clear of the fixture during insertion.
+WRIST_MOUNTS = {
+    "back": {"pos": [0.095, 0.0, 0.0], "target": [0.0, 0.0, 0.19], "up": (1, 0, 0), "fovy": 75},
+    "side": {"pos": [0.0, 0.11, 0.12], "target": [0.0, 0.0, 0.225], "up": (0, 1, 0), "fovy": 70},
+}
+
+
 def build_scene(cfg: TaskConfig | None = TaskConfig(), offscreen: int = 640) -> mujoco.MjSpec:
     spec = mujoco.MjSpec.from_file(str(ROBOT_DIR / "a0912_2f85.xml"))
     spec.modelname = "a0912_peg_in_hole"
@@ -58,11 +72,10 @@ def build_scene(cfg: TaskConfig | None = TaskConfig(), offscreen: int = 640) -> 
     wb.add_camera(name=FRONT_CAM, pos=front_pos, quat=look_at_quat(front_pos, [0.55, 0.0, 0.03]),
                   fovy=42)
     # Wrist camera on the gripper body, offset from the tool axis and looking past the fingertips.
-    gbase = spec.body("gripper/base")
-    wpos = np.array([0.095, 0.0, 0.0])          # gripper-base frame; fingers close along y
-    wb_target = np.array([0.0, 0.0, 0.19])      # ~4.5 cm beyond the pinch point
-    gbase.add_camera(name=WRIST_CAM, pos=wpos,
-                     quat=look_at_quat(wpos, wb_target, up=(1, 0, 0)), fovy=75)
+    mount = WRIST_MOUNTS[cfg.wrist_mount if cfg is not None else "back"]
+    wpos, wb_target = np.array(mount["pos"]), np.array(mount["target"])
+    spec.body("gripper/base").add_camera(name=WRIST_CAM, pos=wpos,
+                                         quat=look_at_quat(wpos, wb_target, up=mount["up"]), fovy=mount["fovy"])
 
     if cfg is not None:
         add_task_objects(spec, cfg)

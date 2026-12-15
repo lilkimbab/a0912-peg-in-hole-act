@@ -35,6 +35,7 @@ class ACTPolicy:
         self.model.to(self.dev).eval()
         self.encoder = FrozenEncoder().to(self.dev)
         self.stats = {k: np.asarray(v, np.float32) for k, v in ck["stats"].items()}
+        self.wrist_mount = ck.get("wrist_mount", "back")            # scene camera the policy was trained with
         self.n_exec = max(1, min(n_exec, self.cfg.chunk))
         self.te = temporal_ensemble
         self.te_m = te_m
